@@ -160,8 +160,21 @@ function update_hud(player, force)
 		hide_slope_selection_ui(player)
 	end
 
+	-- Check if a last saved position exists, so we don't call
+    -- vector.distance on nil. If last_pos doesn't exist (first start), we
+    -- enforce the update and set the position
+	local last_pos = player_data.ui.hud_update_last_player_pos
+	local current_pos = player:get_pos()
+
+	if not last_pos then
+		force = true
+		player_data.ui.hud_update_last_player_pos = current_pos
+		last_pos = current_pos
+	end
+
 	-- nothing to update if player did not move
-	if force or vector.distance(player_data.ui.hud_update_last_player_pos, player:get_pos()) > 1 then
+	if force or vector.distance(last_pos, current_pos) > 1 then
+		player_data.ui.hud_update_last_player_pos = current_pos -- Update position for next time
 		remove_hud_track_preview_points(player)
 		
 		if is_start_marker_valid(player) then
